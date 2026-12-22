@@ -8,7 +8,8 @@ tzprobe asks for the UTC offset at instants just after recent IANA rule changes
 and compares the answer with the latest IANA data. It never trusts version labels:
 the "behaves like" column is inferred from the answers alone.
 
-Usage: tzprobe [--json] [--no-browser] [--no-fail]
+Usage: tzprobe [--json] [--no-browser] [--no-fail] [--only NAME[,NAME...]]
+  --only: probe only consumers whose name contains one of the given substrings (case-insensitive)
 Set TZPROBE_BROWSER to a Chromium-family binary to probe a browser that is not found automatically.
 Canaries cover IANA releases 2022b..2026f. Update CANARIES when a new release changes rules.
 """
@@ -178,8 +179,15 @@ document.body.textContent=JSON.stringify(C.map(([r,z,t])=>{try{const d=new Date(
         out.append(score(ver[:34], "ICU bundled in the browser", "-", lambda z, t: answers[(z, t.strftime('%Y-%m-%dT%H:%M:%SZ'))]))
     return out
 
+def only_filter(res):
+    if "--only" not in sys.argv: return res
+    i = sys.argv.index("--only")
+    if i + 1 >= len(sys.argv): sys.exit("tzprobe: --only needs a comma-separated list of names")
+    want = [w.strip().lower() for w in sys.argv[i + 1].split(",") if w.strip()]
+    return [r for r in res if any(w in r.get("consumer", "").lower() for w in want)]
+
 def main():
-    res = probes()
+    res = only_filter(probes())
     if "--json" in sys.argv:
         print(json.dumps(res, indent=1)); stale = [r for r in res if not r.get("up_to_date", True)]
         sys.exit(1 if stale and "--no-fail" not in sys.argv else 0)

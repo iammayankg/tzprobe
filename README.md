@@ -84,3 +84,31 @@ tzprobe comes out of a study of how fast IANA tz releases reach 13 software dist
 ## License
 
 MIT
+
+## Use in continuous integration
+
+tzprobe exits with status 1 when any probed consumer is stale, so it can gate a build. Run it inside the image you
+ship, and use `--only` to check just the consumers your service uses:
+
+```yaml
+- name: Check time-zone data
+  run: docker run --rm my-service:${{ github.sha }} python tzprobe.py --no-browser --only zoneinfo,pandas
+```
+
+Example (Ubuntu 24.04 with system tzdata 2026e and PyPI tzdata 2026f installed, 22 Dec 2026). The check fails because
+`zoneinfo` reads the stale system copy and ignores the newer package:
+
+```
+python zoneinfo   2026e   2026e   38/39   system files at /usr/share/zoneinfo  <-- STALE
+pandas            3.1.2   2026e   38/39   via zoneinfo/pytz/dateutil  <-- STALE
+2 of 2 consumers give wrong local times for rule changes up to 2026f.      (exit 1)
+```
+
+Pointing Python at the package copy (`PYTHONTZPATH=$(python -c "import tzdata,os;print(os.path.join(os.path.dirname(tzdata.__file__),'zoneinfo'))")`),
+or updating the system package, fixes it:
+
+```
+python zoneinfo   2026f   2026f   39/39
+pandas            3.1.2   2026f   39/39
+0 of 2 consumers give wrong local times for rule changes up to 2026f.      (exit 0)
+```

@@ -28,3 +28,17 @@ class Score(unittest.TestCase):
             tzprobe.utc(t)
 
 if __name__ == "__main__": unittest.main()
+
+
+
+class OnlyFilter(unittest.TestCase):
+    def test_only_filter(self):
+        res = [{"consumer": "python zoneinfo"}, {"consumer": "pandas"}, {"consumer": "node v22 (Intl)"}]
+        old = sys.argv
+        try:
+            sys.argv = ["tzprobe", "--only", "ZoneInfo,node"]
+            self.assertEqual([r["consumer"] for r in tzprobe.only_filter(res)], ["python zoneinfo", "node v22 (Intl)"])
+            sys.argv = ["tzprobe"]
+            self.assertEqual(tzprobe.only_filter(res), res)
+        finally:
+            sys.argv = old
