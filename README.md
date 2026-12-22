@@ -41,7 +41,7 @@ java (openjdk version "21.0.13.1"  2026f        2026f          39/39   tzdb.dat 
 7 of 10 consumers give wrong local times for rule changes up to 2026f.
 ```
 
-No dependencies beyond Python 3.9+. Optional consumers are probed only when installed or on `PATH`.
+No dependencies beyond Python 3.9+ (CI tests 3.10 to 3.13). Optional consumers are probed only when installed or on `PATH`.
 
 ## Use it in CI
 
