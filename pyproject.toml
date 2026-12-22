@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tzprobe"
+version = "0.1.0"
+description = "Which time-zone data does your process actually use? Probes Python, Node, Java and browsers with canaries from recent IANA rule changes."
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "MIT"}
+classifiers = ["Programming Language :: Python :: 3", "License :: OSI Approved :: MIT License", "Topic :: Software Development :: Testing"]
+
+[project.scripts]
+tzprobe = "tzprobe:main"
+
+[tool.setuptools]
+py-modules = ["tzprobe"]
